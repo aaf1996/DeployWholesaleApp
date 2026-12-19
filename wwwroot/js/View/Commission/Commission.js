@@ -211,6 +211,8 @@ Mitosiz.Site.Commission.Index.Controller = function () {
                 formData.append('receipt', textReceipt);
                 formData.append('amount', base.Control.txtAmountToBeRequest().val());
 
+                // Evita que un doble clic envíe la solicitud dos veces
+                base.Control.btnSave().prop('disabled', true);
                 $.ajax({
                     url: Mitosiz.Site.Commission.Actions.SavePaymentDepositWholesale,
                     type: 'POST',
@@ -219,7 +221,7 @@ Mitosiz.Site.Commission.Index.Controller = function () {
                     contentType: false,
                     success: function (data) {
                         if (data) {
-                            if (data.isSuccess) {
+                            if (data.isSuccess && data.data) {
                                 base.Control.txtFile().val('');
                                 Swal.fire("Excelente !!", "La solicitud ha sido enviada !!", "success")
                                 base.Control.modalUpdate().modal('hide');
@@ -227,12 +229,15 @@ Mitosiz.Site.Commission.Index.Controller = function () {
                                 base.Ajax.AjaxGetComissionPeriodForComission.submit();
                             }
                             else {
-                                Swal.fire("Oops...", "Ocurrió un error, Por favor intententelo nuevamente", "error")
+                                Swal.fire("Oops...", "No se registró la solicitud, verifique que el monto no supere su comisión pendiente por cobrar e intentelo nuevamente", "error")
                             }
                         }
                     },
                     error: function (jqXHR, textStatus, errorThrown) {
                         console.error('Upload failed:', textStatus, errorThrown);
+                    },
+                    complete: function () {
+                        base.Control.btnSave().prop('disabled', false);
                     }
                 });
             }
